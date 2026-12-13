@@ -38,7 +38,7 @@ jobs:
           $path = '.\PSNLog\PSNLog.csproj'
           dotnet build $path -tl:off -p:MinVerVerbosity=detailed
 
-          $properties = dotnet msbuild $path -target:MinVer -getProperty:MinVerVersion,MinVerMajor,MinVerMinor,MinVerPatch,MinVerBuildMetadata |
+          $properties = dotnet msbuild $path -target:CustomizeVersion -getProperty:MinVerVersion,ProductVersion,ModuleVersion |
             ConvertFrom-Json |
             Select-Object -ExpandProperty Properties
 
@@ -47,54 +47,20 @@ jobs:
               throw 'Failed to parse the MinVerVersion property.'
           }
 
-          if ([string]::IsNullOrWhiteSpace($properties.MinVerMajor))
+          if ([string]::IsNullOrWhiteSpace($properties.ProductVersion))
           {
-              throw 'Failed to parse the MinVerMajor property.'
+              throw 'Failed to parse the ProductVersion property.'
           }
 
-          if ([string]::IsNullOrWhiteSpace($properties.MinVerMinor))
+          if ([string]::IsNullOrWhiteSpace($properties.ModuleVersion))
           {
-              throw 'Failed to parse the MinVerMinor property.'
-          }
-
-          if ([string]::IsNullOrWhiteSpace($properties.MinVerPatch))
-          {
-              throw 'Failed to parse the MinVerPatch property.'
-          }
-
-          $revision = 0
-          if (![string]::IsNullOrWhiteSpace($properties.MinVerBuildMetadata))
-          {
-            $style = [System.Globalization.NumberStyles]::None
-            $provider = [System.Globalization.CultureInfo]::InvariantCulture
-            try
-            {
-              $revision = [int]::Parse($properties.MinVerBuildMetadata, $style, $provider)
-            }
-            catch
-            {
-              throw
-            }
-          }
-
-          $productVersion = '{0}.{1}.{2}.{3}' -f $properties.MinVerMajor, $properties.MinVerMinor, $properties.MinVerPatch, $revision
-          if ($revision -eq 0)
-          {
-              $moduleVersion = '{0}.{1}.{2}' -f $properties.MinVerMajor, $properties.MinVerMinor, $properties.MinVerPatch
-          }
-          else
-          {
-              $moduleVersion = $productVersion
+              throw 'Failed to parse the ModuleVersion property.'
           }
 
           @(
               ('version={0}' -f $properties.MinVerVersion)
-              ('major={0}' -f $properties.MinVerMajor)
-              ('minor={0}' -f $properties.MinVerMinor)
-              ('patch={0}' -f $properties.MinVerPatch)
-              ('metadata={0}' -f $properties.MinVerBuildMetadata)
-              ('productVersion={0}' -f $productVersion)
-              ('moduleVersion={0}' -f $moduleVersion)
+              ('productVersion={0}' -f $properties.ProductVersion)
+              ('moduleVersion={0}' -f $properties.ModuleVersion)
           ) |Tee-Object -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Run tests
@@ -105,17 +71,14 @@ jobs:
       - name: Publish project
         run: dotnet.exe publish .\src\PSNLog\PSNLog.csproj --configuration Release --output .\publish
 
-      - name: Prepare release
-        run: Remove-Item ./publish/* -Include *.pdb,*.xml -ErrorAction Stop
-
       - name: Build installer
         run: |
           wix.exe `
             build `
             -arch x64 `
             -src src\Product.wxs `
-            -d ProductSource="$(Resolve-Path ./publish)" `
-            -d HelpSource="$(Resolve-Path ./maml/PSNLog)" `
+            -d ProductSource="$(Resolve-Path .\publish)" `
+            -d HelpSource="$(Resolve-Path .\docs-maml\PSNLog)" `
             -d ProductVersion="${{ steps.version.outputs.productVersion }}" `
             -d ProductTag="${{ steps.version.outputs.version }}" `
             -d ModuleVersion="${{ steps.version.outputs.moduleVersion }}" `
@@ -143,7 +106,7 @@ jobs:
       - name: Test module
         shell: powershell
         run: |
-          $PSVersionTable |Out-String
+          $PSVersionTable
 
           Import-Module PSNLog -ErrorAction Stop
           Get-Module PSNLog |Select-Object -ExpandProperty Path |Split-Path -Parent |Get-ChildItem -Recurse
@@ -154,6 +117,23 @@ jobs:
 
       - name: Publish release
         if: github.ref_type == 'tag'
-        run: gh.exe release create ${{ steps.version.outputs.version }} --title ${{ steps.version.outputs.version }} --notes 'PowerShell NLog logging module.' ps-nlog.msi
+        run: |
+          $arguments = @(
+              'release',
+              'create',
+              '${{ steps.version.outputs.version }}',
+              '--title',
+              '${{ steps.version.outputs.version }}',
+              '--notes',
+              'PowerShell NLog logging module.',
+              'ps-nlog.msi'
+          )
+
+          if ('${{ steps.version.outputs.version }}' -like '*-*')
+          {
+              $arguments += '--prerelease'
+          }
+
+          & gh.exe @arguments
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
