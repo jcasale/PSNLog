@@ -32,4 +32,4 @@ Measure-PlatyPSMarkdown -Path .\docs\PSNLog\*.md |
 Measure-PlatyPSMarkdown -Path .\docs\PSNLog\*.md |
     Where-Object Filetype -match 'CommandHelp' |
     Import-MarkdownCommandHelp -Path {$_.FilePath} |
-    Export-MamlCommandHelp -OutputFolder .\maml -Force
+    Export-MamlCommandHelp -OutputFolder .\docs-maml -Force

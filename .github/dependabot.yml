@@ -5,6 +5,7 @@ updates:
     schedule:
       interval: weekly
       day: friday
+      time: "09:00"
     groups:
       github-actions:
         patterns:
@@ -15,6 +16,7 @@ updates:
     schedule:
       interval: weekly
       day: friday
+      time: "09:00"
     groups:
       dotnet-dependencies:
         patterns:
