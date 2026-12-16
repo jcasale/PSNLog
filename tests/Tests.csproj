@@ -12,6 +12,6 @@
     <PackageReference Include="Microsoft.PowerShell.5.1.ReferenceAssemblies" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\PSNLog\PSNLog.csproj" />
+    <ProjectReference Include="..\src\PSNLog\PSNLog.csproj" />
   </ItemGroup>
 </Project>

@@ -10,7 +10,6 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_GENERATE_ASPNET_CERTIFICATE: false
   DOTNET_NOLOGO: true
-  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
 jobs:
   build:
@@ -34,8 +33,7 @@ jobs:
         id: version
         run: |
           Set-StrictMode -Version Latest
-          cd .\src
-          $path = '.\PSNLog\PSNLog.csproj'
+          $path = '.\src\PSNLog\PSNLog.csproj'
           dotnet build $path -tl:off -p:MinVerVerbosity=detailed
 
           $properties = dotnet msbuild $path -target:CustomizeVersion -getProperty:MinVerVersion,ProductVersion,ModuleVersion |
@@ -64,9 +62,7 @@ jobs:
           ) |Tee-Object -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Run tests
-        run: |
-          cd .\src
-          dotnet.exe test --project .\Tests\Tests.csproj --configuration Release --output Detailed
+        run: dotnet.exe test --solution .\PSNLog.slnx --configuration Release --output Detailed
 
       - name: Publish project
         run: dotnet.exe publish .\src\PSNLog\PSNLog.csproj --configuration Release --output .\publish
@@ -76,7 +72,7 @@ jobs:
           wix.exe `
             build `
             -arch x64 `
-            -src src\Product.wxs `
+            -src Product.wxs `
             -d ProductSource="$(Resolve-Path .\publish)" `
             -d HelpSource="$(Resolve-Path .\docs-maml\PSNLog)" `
             -d ProductVersion="${{ steps.version.outputs.productVersion }}" `

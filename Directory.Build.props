@@ -1,4 +1,5 @@
 <Project>
+
   <PropertyGroup>
     <Product>PowerShell NLog Module</Product>
     <Description>A PowerShell module for logging based on the NLog library.</Description>
@@ -15,4 +16,5 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
+
 </Project>
