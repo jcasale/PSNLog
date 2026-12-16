@@ -9,6 +9,6 @@
     <Project Path="src/PSNLog/PSNLog.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Tests.csproj" />
+    <Project Path="tests/Tests/Tests.csproj" />
   </Folder>
 </Solution>
