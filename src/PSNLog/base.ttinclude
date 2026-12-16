@@ -21,7 +21,7 @@
 
         var nugetRootPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
         var projectPath = Path.GetDirectoryName(Host.TemplateFile) ?? throw new InvalidOperationException();
-        var solutionPath = Path.GetFullPath(Path.Combine(projectPath, ".."));
+        var solutionPath = Path.GetFullPath(Path.Combine(projectPath, "..", ".."));
 
         var cpmPath = Path.Combine(solutionPath, "Directory.Packages.props");
         var cpmDocument = XDocument.Load(cpmPath).Descendants("PackageVersion").ToArray();
